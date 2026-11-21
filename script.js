@@ -1,15 +1,9 @@
 import { prisma } from "./lib/prisma.js";
 
 async function main() {
-  // Create a new user with a post
-  const user = await prisma.user.create({
-    data: {
-      name: "Alice",
-    },
-  });
-  console.log("Created user:", user);
+  // const user = await prisma.user.deleteMany();
 
-  // Fetch all users with their posts
+  // Fetch all users
   const allUsers = await prisma.user.findMany({
   });
   console.log("All users:", JSON.stringify(allUsers, null, 2));

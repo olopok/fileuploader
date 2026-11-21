@@ -2,8 +2,12 @@
   "name": "fileuploader",
   "version": "1.0.0",
   "description": "An Odin Project assigment",
-  "main": "index.js",
+  "main": "src/server.js",
   "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "format": "prettier --write \"src/**/*.ejs\"",
+    "format:check": "prettier --check \"src/**/*.ejs\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -25,11 +29,14 @@
     "ejs": "^7.0.2",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
+    "express-validator": "^7.3.2",
     "passport": "^0.7.0",
     "passport-local": "^1.0.0",
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "prettier": "^3.10.1",
+    "prettier-plugin-ejs": "^1.0.3",
     "prettier-plugin-prisma": "^5.0.0",
     "prisma": "^7.10.1"
   }

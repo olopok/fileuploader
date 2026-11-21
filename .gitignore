@@ -149,3 +149,7 @@ vite.config.ts.timestamp-*
 .turbo
 
 /generated/prisma
+
+# Uploaded files are runtime data
+/uploads/*
+!/uploads/.gitkeep
