@@ -1,6 +1,6 @@
 import { validationResult } from "express-validator";
 import bcrypt from "bcryptjs";
-import { newUser } from "../config/createuser.js";
+import { newUser } from "../config/userScript.js";
 
 async function signUpUser(req, res, next) {
   const errors = validationResult(req);
@@ -19,7 +19,7 @@ async function signUpUser(req, res, next) {
     const hashedPassword = await bcrypt.hash(req.body.pass, 10);
     await newUser(req.body.username, req.body.email, hashedPassword);
     res.render("newUser", {
-      welcomeMessage: `Registration succesfull ${req.body.username}!!!`,
+      message: `Registration succesfull ${req.body.username}!!!`,
     });
   } catch (error) {
     console.error(error);
@@ -27,4 +27,17 @@ async function signUpUser(req, res, next) {
   }
 }
 
-export { signUpUser };
+function userSigIn(req, res, next) {
+  if (!req.isAuthenticated()) return res.redirect("/newUser");
+  res.render("userPage");
+}
+
+function userLogOut(req, res, next) {
+  req.logout((err) => {
+    if (err) {
+      return next(err);
+    }
+    res.redirect("/newUser");
+  });
+}
+export { signUpUser, userSigIn, userLogOut };
