@@ -29,8 +29,7 @@ router.get("/log-out", userLogOut);
 router.post("/upload", upload.single("avatar"), function (req, res, next) {
   console.log(req.file);
   console.log(req.body);
-  res.send("File uploaded");
-  // res.redirect("userPage");
+  res.redirect("/userPage");
 });
 
 export default router;
