@@ -9,6 +9,7 @@ import {
 import passport from "passport";
 const router = Router();
 import upload from "../middleware/uploadFile.js";
+import { uploadFile } from "../controllers/filesController.js";
 
 router.get("/", showHomePage);
 router.get("/newUser", (req, res) => {
@@ -26,10 +27,19 @@ router.post(
 router.get("/userPage", userSigIn);
 router.get("/log-out", userLogOut);
 
-router.post("/upload", upload.single("avatar"), function (req, res, next) {
-  console.log(req.file);
-  console.log(req.body);
-  res.redirect("/userPage");
-});
+// router.post("/upload", upload.single("avatar"), function (req, res, next) {
+//   console.log(req.file);
+//   console.log(req.body);
+//   res.redirect("/userPage");
+// });
+router.post(
+  "/upload",
+  (req, res, next) => {
+    if (!req.isAuthenticated()) return res.redirect("/newUser");
+    next();
+  },
+  upload.single("avatar"),
+  uploadFile,
+);
 
 export default router;

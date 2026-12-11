@@ -12,5 +12,23 @@
       <input type="file" name="avatar" />
       <button type="submit">upload</button>
     </form>
+    <h2>Your files</h2>
+
+    <% if (files.length === 0) { %>
+    <p>No files uploaded yet.</p>
+    <% } else { %>
+    <ul>
+      <% files.forEach((file) => { %>
+      <li>
+        <strong><%= file.filename %></strong>
+        —
+        <%= file.filetype %>,
+        <%= file.size %>
+        bytes, uploaded
+        <%= file.createdAt.toLocaleString() %>
+      </li>
+      <% }) %>
+    </ul>
+    <% } %>
   </body>
 </html>

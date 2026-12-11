@@ -1,6 +1,7 @@
 import { validationResult } from "express-validator";
 import bcrypt from "bcryptjs";
 import { newUser } from "../config/userScript.js";
+import { prisma } from "../../lib/prisma.js";
 
 async function signUpUser(req, res, next) {
   const errors = validationResult(req);
@@ -27,9 +28,18 @@ async function signUpUser(req, res, next) {
   }
 }
 
-function userSigIn(req, res, next) {
+async function userSigIn(req, res, next) {
   if (!req.isAuthenticated()) return res.redirect("/newUser");
-  res.render("userPage");
+
+  try {
+    const files = await prisma.files.findMany({
+      where: { userId: req.user.id },
+      orderBy: { createdAt: "desc" },
+    });
+    res.render("userPage", { files });
+  } catch (error) {
+    next(error);
+  }
 }
 
 function userLogOut(req, res, next) {
