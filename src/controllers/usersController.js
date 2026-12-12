@@ -32,11 +32,14 @@ async function userSigIn(req, res, next) {
   if (!req.isAuthenticated()) return res.redirect("/newUser");
 
   try {
-    const files = await prisma.files.findMany({
+    const folders = await prisma.folders.findMany({
       where: { userId: req.user.id },
-      orderBy: { createdAt: "desc" },
+      include: {
+        file: { orderBy: { createdAt: "desc" } },
+      },
+      orderBy: { createdAt: "asc" },
     });
-    res.render("userPage", { files });
+    res.render("userPage", { folders });
   } catch (error) {
     next(error);
   }

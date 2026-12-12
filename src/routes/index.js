@@ -9,7 +9,16 @@ import {
 import passport from "passport";
 const router = Router();
 import upload from "../middleware/uploadFile.js";
-import { uploadFile } from "../controllers/filesController.js";
+import { deleteFile, uploadFile } from "../controllers/filesController.js";
+import {
+  createFolder,
+  deleteFolder,
+} from "../controllers/foldersController.js";
+
+function ensureAuthenticated(req, res, next) {
+  if (!req.isAuthenticated()) return res.redirect("/newUser");
+  next();
+}
 
 router.get("/", showHomePage);
 router.get("/newUser", (req, res) => {
@@ -26,6 +35,9 @@ router.post(
 );
 router.get("/userPage", userSigIn);
 router.get("/log-out", userLogOut);
+router.post("/folders", ensureAuthenticated, createFolder);
+router.post("/folders/:folderId/delete", ensureAuthenticated, deleteFolder);
+router.post("/files/:fileId/delete", ensureAuthenticated, deleteFile);
 
 // router.post("/upload", upload.single("avatar"), function (req, res, next) {
 //   console.log(req.file);
@@ -34,10 +46,7 @@ router.get("/log-out", userLogOut);
 // });
 router.post(
   "/upload",
-  (req, res, next) => {
-    if (!req.isAuthenticated()) return res.redirect("/newUser");
-    next();
-  },
+  ensureAuthenticated,
   upload.single("avatar"),
   uploadFile,
 );

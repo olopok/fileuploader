@@ -8,27 +8,63 @@
   <body>
     <p>You are logged</p>
     <a href="/log-out">LOG OUT</a>
-    <form action="/upload" method="post" enctype="multipart/form-data">
-      <input type="file" name="avatar" />
-      <button type="submit">upload</button>
+    <h2>Create a folder</h2>
+    <form action="/folders" method="post">
+      <input type="text" name="name" required placeholder="Folder name" />
+      <button type="submit">Create folder</button>
     </form>
-    <h2>Your files</h2>
 
-    <% if (files.length === 0) { %>
-    <p>No files uploaded yet.</p>
+    <% if (folders.length > 0) { %>
+    <h2>Upload a file</h2>
+    <form action="/upload" method="post" enctype="multipart/form-data">
+      <label for="folderId">Folder</label>
+      <select id="folderId" name="folderId" required>
+        <% folders.forEach((folder) => { %>
+        <option value="<%= folder.id %>"><%= folder.name %></option>
+        <% }) %>
+      </select>
+      <input type="file" name="avatar" required />
+      <button type="submit">Upload</button>
+    </form>
     <% } else { %>
-    <ul>
-      <% files.forEach((file) => { %>
-      <li>
-        <strong><%= file.filename %></strong>
-        —
-        <%= file.filetype %>,
-        <%= file.size %>
-        bytes, uploaded
-        <%= file.createdAt.toLocaleString() %>
-      </li>
-      <% }) %>
-    </ul>
+    <p>Create a folder before uploading files.</p>
     <% } %>
+
+    <h2>Your folders</h2>
+    <% folders.forEach((folder) => { %>
+    <section>
+      <h3><%= folder.name %></h3>
+      <form
+        action="/folders/<%= folder.id %>/delete"
+        method="post"
+        onsubmit="return confirm('Delete this folder and all its files?');"
+      >
+        <button type="submit">Delete folder</button>
+      </form>
+      <% if (folder.file.length === 0) { %>
+      <p>This folder is empty.</p>
+      <% } else { %>
+      <ul>
+        <% folder.file.forEach((file) => { %>
+        <li>
+          <strong><%= file.filename %></strong>
+          —
+          <%= file.filetype %>,
+          <%= file.size %>
+          bytes, uploaded
+          <%= file.createdAt.toLocaleString() %>
+          <form
+            action="/files/<%= file.id %>/delete"
+            method="post"
+            onsubmit="return confirm('Delete this file?');"
+          >
+            <button type="submit">Delete file</button>
+          </form>
+        </li>
+        <% }) %>
+      </ul>
+      <% } %>
+    </section>
+    <% }) %>
   </body>
 </html>

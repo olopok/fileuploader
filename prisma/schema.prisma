@@ -13,11 +13,12 @@ datasource db {
 }
 
 model User {
-  id       Int     @id @default(autoincrement())
+  id       Int       @id @default(autoincrement())
   name     String
-  email    String  @unique
+  email    String    @unique
   password String
   files    Files[]
+  folder   Folders[]
 }
 
 model Session {
@@ -33,7 +34,20 @@ model Files {
   path      String
   size      Int
   filetype  String
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId    Int
   createdAt DateTime @default(now())
+  folder    Folders  @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  folderId  Int
+}
+
+model Folders {
+  id        Int      @id @default(autoincrement())
+  name      String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int
+  createdAt DateTime @default(now())
+  file      Files[]
+
+  @@unique([userId, name])
 }

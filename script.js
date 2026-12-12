@@ -2,10 +2,10 @@ import { prisma } from "./lib/prisma.js";
 
 async function main() {
   // const user = await prisma.user.deleteMany();
+  await prisma.files.deleteMany();
 
   // Fetch all users
-  const allUsers = await prisma.user.findMany({
-  });
+  const allUsers = await prisma.user.findMany({});
   console.log("All users:", JSON.stringify(allUsers, null, 2));
 }
 
