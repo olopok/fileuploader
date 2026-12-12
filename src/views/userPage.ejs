@@ -34,6 +34,16 @@
     <% folders.forEach((folder) => { %>
     <section>
       <h3><%= folder.name %></h3>
+      <form action="/folders/<%= folder.id %>/rename" method="post">
+        <input
+          type="text"
+          name="name"
+          value="<%= folder.name %>"
+          required
+          aria-label="New folder name"
+        />
+        <button type="submit">Rename folder</button>
+      </form>
       <form
         action="/folders/<%= folder.id %>/delete"
         method="post"
@@ -53,6 +63,16 @@
           <%= file.size %>
           bytes, uploaded
           <%= file.createdAt.toLocaleString() %>
+          <form action="/files/<%= file.id %>/rename" method="post">
+            <input
+              type="text"
+              name="name"
+              value="<%= file.filename %>"
+              required
+              aria-label="New file name"
+            />
+            <button type="submit">Rename file</button>
+          </form>
           <form
             action="/files/<%= file.id %>/delete"
             method="post"

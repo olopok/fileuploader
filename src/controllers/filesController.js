@@ -62,3 +62,36 @@ export async function deleteFile(req, res, next) {
     next(error);
   }
 }
+
+export async function renameFile(req, res, next) {
+  try {
+    const fileId = Number(req.params.fileId);
+    if (!Number.isSafeInteger(fileId) || fileId < 1) {
+      return res.status(400).send("Invalid file ID.");
+    }
+
+    const filename = req.body.name?.trim();
+    if (!filename) {
+      return res.status(400).send("File name is required.");
+    }
+
+    const file = await prisma.files.findFirst({
+      where: { id: fileId, userId: req.user.id },
+    });
+    if (!file) {
+      return res.status(404).send("File not found.");
+    }
+
+    await prisma.files.update({
+      where: { id: file.id },
+      data: { filename },
+    });
+
+    res.redirect("/userPage");
+  } catch (error) {
+    if (error?.code === "P2002") {
+      return res.status(409).send("A file with that name already exists.");
+    }
+    next(error);
+  }
+}
