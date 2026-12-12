@@ -1,20 +1,63 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Log in - File Uploader</title>
+    <link rel="stylesheet" href="/css/styles.css" />
   </head>
-  <body>
-    <a href="/">HOME</a>
-    <p><%= message %></p>
-    <h1>please log in</h1>
-    <form action="/userPage" method="POST">
-      <label for="email">Email</label>
-      <input id="email" name="username" placeholder="email" type="text" />
-      <label for="password">Password</label>
-      <input id="password" name="password" type="password" />
-      <button type="submit">Log In</button>
-    </form>
+  <body class="auth-page">
+    <main class="auth-card">
+      <a class="brand" href="/" aria-label="File Uploader home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 16V5m0 0L8 9m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"
+            />
+          </svg>
+        </span>
+        <span>File Uploader</span>
+      </a>
+
+      <div class="auth-heading">
+        <p>Welcome back</p>
+        <h1>Log in to your workspace</h1>
+      </div>
+
+      <% if (message) { %>
+      <div class="auth-message"><%= message %></div>
+      <% } %>
+
+      <form class="auth-form" action="/userPage" method="POST">
+        <div class="auth-field">
+          <label for="email">Email address</label>
+          <input
+            id="email"
+            name="username"
+            placeholder="you@example.com"
+            type="email"
+            autocomplete="email"
+            required
+          />
+        </div>
+        <div class="auth-field">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <button class="auth-submit" type="submit">Log in</button>
+      </form>
+
+      <p class="auth-footer">
+        New here?
+        <a href="/">Create an account</a>
+      </p>
+    </main>
   </body>
 </html>

@@ -1,90 +1,272 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>File Uploader - Dashboard</title>
+    <link rel="stylesheet" href="/css/styles.css" />
   </head>
-  <body>
-    <p>You are logged</p>
-    <a href="/log-out">LOG OUT</a>
-    <h2>Create a folder</h2>
-    <form action="/folders" method="post">
-      <input type="text" name="name" required placeholder="Folder name" />
-      <button type="submit">Create folder</button>
-    </form>
+  <body class="dashboard">
+    <div class="dashboard-shell">
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow">My workspace</p>
+          <h1>File Uploader</h1>
+        </div>
+        <div class="account">
+          <span class="avatar" aria-hidden="true">
+            <%= currentUser.name.charAt(0).toUpperCase() %>
+          </span>
+          <div>
+            <span class="account-label">Signed in</span>
+            <strong><%= currentUser.name %></strong>
+          </div>
+          <a class="logout-button" href="/log-out">Log out</a>
+        </div>
+      </header>
 
-    <% if (folders.length > 0) { %>
-    <h2>Upload a file</h2>
-    <form action="/upload" method="post" enctype="multipart/form-data">
-      <label for="folderId">Folder</label>
-      <select id="folderId" name="folderId" required>
-        <% folders.forEach((folder) => { %>
-        <option value="<%= folder.id %>"><%= folder.name %></option>
-        <% }) %>
-      </select>
-      <input type="file" name="avatar" required />
-      <button type="submit">Upload</button>
-    </form>
-    <% } else { %>
-    <p>Create a folder before uploading files.</p>
-    <% } %>
+      <main class="dashboard-main">
+        <section class="action-grid" aria-label="File actions">
+          <article class="panel create-folder-panel">
+            <div class="panel-heading">
+              <div class="panel-icon" aria-hidden="true">+</div>
+              <div>
+                <p class="panel-kicker">Organize</p>
+                <h2>Create folder</h2>
+              </div>
+            </div>
+            <form class="inline-form" action="/folders" method="post">
+              <label for="folderName">Folder name</label>
+              <div class="form-row">
+                <input
+                  id="folderName"
+                  type="text"
+                  name="name"
+                  required
+                  placeholder="e.g. Project files"
+                />
+                <button type="submit">Create folder</button>
+              </div>
+            </form>
+          </article>
 
-    <h2>Your folders</h2>
-    <% folders.forEach((folder) => { %>
-    <section>
-      <h3><%= folder.name %></h3>
-      <form action="/folders/<%= folder.id %>/rename" method="post">
-        <input
-          type="text"
-          name="name"
-          value="<%= folder.name %>"
-          required
-          aria-label="New folder name"
-        />
-        <button type="submit">Rename folder</button>
-      </form>
-      <form
-        action="/folders/<%= folder.id %>/delete"
-        method="post"
-        onsubmit="return confirm('Delete this folder and all its files?');"
-      >
-        <button type="submit">Delete folder</button>
-      </form>
-      <% if (folder.file.length === 0) { %>
-      <p>This folder is empty.</p>
-      <% } else { %>
-      <ul>
-        <% folder.file.forEach((file) => { %>
-        <li>
-          <strong><%= file.filename %></strong>
-          —
-          <%= file.filetype %>,
-          <%= file.size %>
-          bytes, uploaded
-          <%= file.createdAt.toLocaleString() %>
-          <form action="/files/<%= file.id %>/rename" method="post">
-            <input
-              type="text"
-              name="name"
-              value="<%= file.filename %>"
-              required
-              aria-label="New file name"
-            />
-            <button type="submit">Rename file</button>
-          </form>
-          <form
-            action="/files/<%= file.id %>/delete"
-            method="post"
-            onsubmit="return confirm('Delete this file?');"
-          >
-            <button type="submit">Delete file</button>
-          </form>
-        </li>
-        <% }) %>
-      </ul>
-      <% } %>
-    </section>
-    <% }) %>
+          <% if (folders.length > 0) { %>
+          <article class="panel upload-panel">
+            <div class="panel-heading">
+              <div class="panel-icon upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img">
+                  <path
+                    d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"
+                  />
+                </svg>
+              </div>
+              <div>
+                <p class="panel-kicker">Add files</p>
+                <h2>Upload a file</h2>
+              </div>
+            </div>
+            <form
+              class="upload-form"
+              action="/upload"
+              method="post"
+              enctype="multipart/form-data"
+            >
+              <div>
+                <label for="folderId">Destination folder</label>
+                <select id="folderId" name="folderId" required>
+                  <% folders.forEach((folder) => { %>
+                  <option value="<%= folder.id %>"><%= folder.name %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="file-input-wrap">
+                <label for="avatar">Choose file</label>
+                <input id="avatar" type="file" name="avatar" required />
+              </div>
+              <button type="submit">Upload file</button>
+            </form>
+          </article>
+          <% } else { %>
+          <article class="panel upload-panel empty-upload">
+            <div class="panel-heading">
+              <div class="panel-icon upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" role="img">
+                  <path
+                    d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"
+                  />
+                </svg>
+              </div>
+              <div>
+                <p class="panel-kicker">Add files</p>
+                <h2>Upload a file</h2>
+              </div>
+            </div>
+            <p>Create a folder before uploading files.</p>
+          </article>
+          <% } %>
+        </section>
+
+        <section class="folders-section">
+          <div class="section-heading">
+            <div>
+              <p class="panel-kicker">Library</p>
+              <h2>Your folders</h2>
+            </div>
+            <span class="folder-count"
+              ><%= folders.length %>
+              <%= folders.length === 1 ? "folder" :
+              "folders" %></span
+            >
+          </div>
+
+          <% if (folders.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-folder" aria-hidden="true"></div>
+            <h3>No folders yet</h3>
+            <p>Create your first folder to start organizing files.</p>
+          </div>
+          <% } %>
+
+          <div class="folder-grid">
+            <% folders.forEach((folder) => { %>
+            <article class="folder-card">
+              <header class="folder-header">
+                <div class="folder-title">
+                  <span class="folder-symbol" aria-hidden="true"></span>
+                  <h3><%= folder.name %></h3>
+                </div>
+                <details class="tree-menu">
+                  <summary
+                    class="tree-menu-button"
+                    aria-label="Actions for <%= folder.name %>"
+                    title="Folder actions"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="5" r="1.5"></circle>
+                      <circle cx="12" cy="12" r="1.5"></circle>
+                      <circle cx="12" cy="19" r="1.5"></circle>
+                    </svg>
+                  </summary>
+                  <div class="tree-menu-popover">
+                    <p>Rename folder</p>
+                    <form
+                      action="/folders/<%= folder.id %>/rename"
+                      method="post"
+                    >
+                      <label
+                        class="visually-hidden"
+                        for="folder-<%= folder.id %>"
+                        >New folder name</label
+                      >
+                      <input
+                        id="folder-<%= folder.id %>"
+                        type="text"
+                        name="name"
+                        value="<%= folder.name %>"
+                        required
+                        aria-label="New folder name"
+                      />
+                      <button type="submit">Rename</button>
+                    </form>
+                    <form
+                      class="menu-delete-form"
+                      action="/folders/<%= folder.id %>/delete"
+                      method="post"
+                      onsubmit="
+                        return confirm('Delete this folder and all its files?');
+                      "
+                    >
+                      <button type="submit">Delete folder</button>
+                    </form>
+                  </div>
+                </details>
+              </header>
+
+              <% if (folder.file.length === 0) { %>
+              <p class="empty-folder-message">This folder is empty.</p>
+              <% } else { %>
+              <ul class="file-list">
+                <% folder.file.forEach((file) => { %>
+                <% const size = file.size < 1024 ? `${file.size} B` : file.size < 1048576 ? `${(file.size / 1024).toFixed(1)} KB` : `${(file.size / 1048576).toFixed(1)} MB`; %>
+                <li class="file-item">
+                  <div class="file-details">
+                    <span class="file-icon" aria-hidden="true"
+                      ><%= file.filetype.split("/").pop().slice(0,
+                      4).toUpperCase() %></span
+                    >
+                    <div>
+                      <strong><%= file.filename %></strong>
+                      <span
+                        ><%= size %>
+                        ·
+                        <%= file.createdAt.toLocaleDateString() %></span
+                      >
+                    </div>
+                  </div>
+                  <details class="tree-menu file-tree-menu">
+                    <summary
+                      class="tree-menu-button"
+                      aria-label="Actions for <%= file.filename %>"
+                      title="File actions"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="5" r="1.5"></circle>
+                        <circle cx="12" cy="12" r="1.5"></circle>
+                        <circle cx="12" cy="19" r="1.5"></circle>
+                      </svg>
+                    </summary>
+                    <div class="tree-menu-popover">
+                      <p>Rename file</p>
+                      <form action="/files/<%= file.id %>/rename" method="post">
+                        <label class="visually-hidden" for="file-<%= file.id %>"
+                          >New file name</label
+                        >
+                        <input
+                          id="file-<%= file.id %>"
+                          type="text"
+                          name="name"
+                          value="<%= file.filename %>"
+                          required
+                          aria-label="New file name"
+                        />
+                        <button type="submit">Rename</button>
+                      </form>
+                      <form
+                        class="menu-delete-form"
+                        action="/files/<%= file.id %>/delete"
+                        method="post"
+                        onsubmit="return confirm('Delete this file?');"
+                      >
+                        <button type="submit">Delete file</button>
+                      </form>
+                    </div>
+                  </details>
+                </li>
+                <% }) %>
+              </ul>
+              <% } %>
+            </article>
+            <% }) %>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script>
+      document.querySelectorAll(".tree-menu").forEach((menu) => {
+        menu.addEventListener("toggle", () => {
+          if (!menu.open) return;
+          document.querySelectorAll(".tree-menu[open]").forEach((openMenu) => {
+            if (openMenu !== menu) openMenu.open = false;
+          });
+        });
+      });
+
+      document.addEventListener("click", (event) => {
+        if (event.target.closest(".tree-menu")) return;
+        document.querySelectorAll(".tree-menu[open]").forEach((menu) => {
+          menu.open = false;
+        });
+      });
+    </script>
   </body>
 </html>

@@ -45,12 +45,6 @@ router.post("/folders/:folderId/delete", ensureAuthenticated, deleteFolder);
 router.post("/folders/:folderId/rename", ensureAuthenticated, renameFolder);
 router.post("/files/:fileId/delete", ensureAuthenticated, deleteFile);
 router.post("/files/:fileId/rename", ensureAuthenticated, renameFile);
-
-// router.post("/upload", upload.single("avatar"), function (req, res, next) {
-//   console.log(req.file);
-//   console.log(req.body);
-//   res.redirect("/userPage");
-// });
 router.post(
   "/upload",
   ensureAuthenticated,
