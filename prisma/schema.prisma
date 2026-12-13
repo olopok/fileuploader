@@ -51,3 +51,9 @@ model Folders {
 
   @@unique([userId, name])
 }
+
+model FileCleanup {
+  id        Int      @id @default(autoincrement())
+  path      String   @unique
+  createdAt DateTime @default(now())
+}

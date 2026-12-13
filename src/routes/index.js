@@ -7,7 +7,7 @@ import {
   userLogOut,
 } from "../controllers/usersController.js";
 import passport from "passport";
-const router = Router();
+import { verifyCsrfToken } from "../middleware/csrfProtection.js";
 import upload from "../middleware/uploadFile.js";
 import {
   deleteFile,
@@ -22,6 +22,8 @@ import {
   renameFolder,
 } from "../controllers/foldersController.js";
 
+const router = Router();
+
 function ensureAuthenticated(req, res, next) {
   if (!req.isAuthenticated()) return res.redirect("/newUser");
   next();
@@ -31,9 +33,10 @@ router.get("/", showHomePage);
 router.get("/newUser", (req, res) => {
   res.render("newUser", { message: req.session.messages?.pop() ?? "" });
 });
-router.post("/newUser", signUpValidation, signUpUser);
+router.post("/newUser", verifyCsrfToken, signUpValidation, signUpUser);
 router.post(
   "/userPage",
+  verifyCsrfToken,
   passport.authenticate("local", {
     successRedirect: "/userPage",
     failureRedirect: "/newUser",
@@ -41,18 +44,39 @@ router.post(
   }),
 );
 router.get("/userPage", userSigIn);
-router.get("/log-out", userLogOut);
-router.post("/folders", ensureAuthenticated, createFolder);
-router.post("/folders/:folderId/delete", ensureAuthenticated, deleteFolder);
-router.post("/folders/:folderId/rename", ensureAuthenticated, renameFolder);
+router.post("/log-out", ensureAuthenticated, verifyCsrfToken, userLogOut);
+router.post("/folders", ensureAuthenticated, verifyCsrfToken, createFolder);
+router.post(
+  "/folders/:folderId/delete",
+  ensureAuthenticated,
+  verifyCsrfToken,
+  deleteFolder,
+);
+router.post(
+  "/folders/:folderId/rename",
+  ensureAuthenticated,
+  verifyCsrfToken,
+  renameFolder,
+);
 router.get("/files/:fileId", ensureAuthenticated, showFileDetails);
 router.get("/files/:fileId/download", ensureAuthenticated, downloadFile);
-router.post("/files/:fileId/delete", ensureAuthenticated, deleteFile);
-router.post("/files/:fileId/rename", ensureAuthenticated, renameFile);
+router.post(
+  "/files/:fileId/delete",
+  ensureAuthenticated,
+  verifyCsrfToken,
+  deleteFile,
+);
+router.post(
+  "/files/:fileId/rename",
+  ensureAuthenticated,
+  verifyCsrfToken,
+  renameFile,
+);
 router.post(
   "/upload",
   ensureAuthenticated,
   upload.single("avatar"),
+  verifyCsrfToken,
   uploadFile,
 );
 

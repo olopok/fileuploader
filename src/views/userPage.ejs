@@ -21,7 +21,10 @@
             <span class="account-label">Signed in</span>
             <strong><%= currentUser.name %></strong>
           </div>
-          <a class="logout-button" href="/log-out">Log out</a>
+          <form class="logout-form" action="/log-out" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button class="logout-button" type="submit">Log out</button>
+          </form>
         </div>
       </header>
 
@@ -36,6 +39,7 @@
               </div>
             </div>
             <form class="inline-form" action="/folders" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
               <label for="folderName">Folder name</label>
               <div class="form-row">
                 <input
@@ -71,6 +75,7 @@
               method="post"
               enctype="multipart/form-data"
             >
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
               <div>
                 <label for="folderId">Destination folder</label>
                 <select id="folderId" name="folderId" required>
@@ -153,6 +158,11 @@
                       action="/folders/<%= folder.id %>/rename"
                       method="post"
                     >
+                      <input
+                        type="hidden"
+                        name="_csrf"
+                        value="<%= csrfToken %>"
+                      />
                       <label
                         class="visually-hidden"
                         for="folder-<%= folder.id %>"
@@ -176,6 +186,11 @@
                         return confirm('Delete this folder and all its files?');
                       "
                     >
+                      <input
+                        type="hidden"
+                        name="_csrf"
+                        value="<%= csrfToken %>"
+                      />
                       <button type="submit">Delete folder</button>
                     </form>
                   </div>
@@ -219,6 +234,11 @@
                       <a href="/files/<%= file.id %>">View file details</a>
                       <p>Rename file</p>
                       <form action="/files/<%= file.id %>/rename" method="post">
+                        <input
+                          type="hidden"
+                          name="_csrf"
+                          value="<%= csrfToken %>"
+                        />
                         <label class="visually-hidden" for="file-<%= file.id %>"
                           >New file name</label
                         >
@@ -238,6 +258,11 @@
                         method="post"
                         onsubmit="return confirm('Delete this file?');"
                       >
+                        <input
+                          type="hidden"
+                          name="_csrf"
+                          value="<%= csrfToken %>"
+                        />
                         <button type="submit">Delete file</button>
                       </form>
                     </div>

@@ -21,7 +21,10 @@
             <span class="account-label">Signed in</span>
             <strong><%= currentUser.name %></strong>
           </div>
-          <a class="logout-button" href="/log-out">Log out</a>
+          <form class="logout-form" action="/log-out" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button class="logout-button" type="submit">Log out</button>
+          </form>
         </div>
       </header>
 

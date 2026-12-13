@@ -8,7 +8,7 @@
     "dev": "node --watch src/server.js",
     "format": "prettier --write \"src/**/*.ejs\"",
     "format:check": "prettier --check \"src/**/*.ejs\"",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
   "repository": {
     "type": "git",

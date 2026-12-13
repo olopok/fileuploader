@@ -29,6 +29,7 @@
       <% } %>
 
       <form class="auth-form" action="/userPage" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
         <div class="auth-field">
           <label for="email">Email address</label>
           <input

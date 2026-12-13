@@ -3,6 +3,7 @@ import {
   removeUploadedFile,
   resolveUploadedFilePath,
 } from "../services/uploadedFileStorage.js";
+import { cleanupPendingFileDeletions } from "../services/fileCleanup.js";
 
 export async function showFileDetails(req, res, next) {
   try {
@@ -53,17 +54,20 @@ export async function downloadFile(req, res, next) {
 }
 
 export async function uploadFile(req, res, next) {
+  let fileRecorded = false;
   try {
     if (!req.file) {
       return res.status(400).send("Please select a file to upload.");
     }
 
     if (!req.user) {
+      await removeUploadedFile(req.file.path);
       return res.sendStatus(401);
     }
 
     const folderId = Number(req.body.folderId);
     if (!Number.isSafeInteger(folderId) || folderId < 1) {
+      await removeUploadedFile(req.file.path);
       return res.status(400).send("Please select a valid folder.");
     }
 
@@ -71,6 +75,7 @@ export async function uploadFile(req, res, next) {
       where: { id: folderId, userId: req.user.id },
     });
     if (!folder) {
+      await removeUploadedFile(req.file.path);
       return res.status(404).send("Folder not found.");
     }
 
@@ -84,9 +89,22 @@ export async function uploadFile(req, res, next) {
         folder: { connect: { id: folder.id } },
       },
     });
+    fileRecorded = true;
 
     res.redirect("/userPage");
   } catch (error) {
+    if (req.file?.path && !fileRecorded) {
+      try {
+        await removeUploadedFile(req.file.path);
+      } catch (cleanupError) {
+        return next(
+          new AggregateError(
+            [error, cleanupError],
+            "Upload failed and its temporary file could not be removed.",
+          ),
+        );
+      }
+    }
     next(error);
   }
 }
@@ -98,15 +116,22 @@ export async function deleteFile(req, res, next) {
       return res.status(400).send("Invalid file ID.");
     }
 
-    const file = await prisma.files.findFirst({
-      where: { id: fileId, userId: req.user.id },
+    const deleted = await prisma.$transaction(async (transaction) => {
+      const file = await transaction.files.findFirst({
+        where: { id: fileId, userId: req.user.id },
+        select: { id: true, path: true },
+      });
+      if (!file) return false;
+
+      await transaction.fileCleanup.create({ data: { path: file.path } });
+      await transaction.files.delete({ where: { id: file.id } });
+      return true;
     });
-    if (!file) {
+    if (!deleted) {
       return res.status(404).send("File not found.");
     }
 
-    await removeUploadedFile(file.path);
-    await prisma.files.delete({ where: { id: file.id } });
+    await cleanupPendingFileDeletions();
 
     res.redirect("/userPage");
   } catch (error) {
