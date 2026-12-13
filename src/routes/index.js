@@ -11,7 +11,9 @@ const router = Router();
 import upload from "../middleware/uploadFile.js";
 import {
   deleteFile,
+  downloadFile,
   renameFile,
+  showFileDetails,
   uploadFile,
 } from "../controllers/filesController.js";
 import {
@@ -43,6 +45,8 @@ router.get("/log-out", userLogOut);
 router.post("/folders", ensureAuthenticated, createFolder);
 router.post("/folders/:folderId/delete", ensureAuthenticated, deleteFolder);
 router.post("/folders/:folderId/rename", ensureAuthenticated, renameFolder);
+router.get("/files/:fileId", ensureAuthenticated, showFileDetails);
+router.get("/files/:fileId/download", ensureAuthenticated, downloadFile);
 router.post("/files/:fileId/delete", ensureAuthenticated, deleteFile);
 router.post("/files/:fileId/rename", ensureAuthenticated, renameFile);
 router.post(

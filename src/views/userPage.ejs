@@ -216,6 +216,7 @@
                       </svg>
                     </summary>
                     <div class="tree-menu-popover">
+                      <a href="/files/<%= file.id %>">View file details</a>
                       <p>Rename file</p>
                       <form action="/files/<%= file.id %>/rename" method="post">
                         <label class="visually-hidden" for="file-<%= file.id %>"

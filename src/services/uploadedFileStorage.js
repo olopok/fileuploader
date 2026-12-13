@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
 export const uploadsDirectory = path.join(projectRoot, "uploads");
 
-export async function removeUploadedFile(storedPath) {
+export function resolveUploadedFilePath(storedPath) {
   if (typeof storedPath !== "string" || storedPath.length === 0) {
     throw new TypeError("Stored upload path must be a non-empty string.");
   }
@@ -23,6 +23,12 @@ export async function removeUploadedFile(storedPath) {
   ) {
     throw new Error("Stored upload path is outside the uploads directory.");
   }
+
+  return filePath;
+}
+
+export async function removeUploadedFile(storedPath) {
+  const filePath = resolveUploadedFilePath(storedPath);
 
   try {
     await unlink(filePath);

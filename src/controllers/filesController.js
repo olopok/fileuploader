@@ -1,5 +1,56 @@
 import { prisma } from "../../lib/prisma.js";
-import { removeUploadedFile } from "../services/uploadedFileStorage.js";
+import {
+  removeUploadedFile,
+  resolveUploadedFilePath,
+} from "../services/uploadedFileStorage.js";
+
+export async function showFileDetails(req, res, next) {
+  try {
+    const fileId = Number(req.params.fileId);
+    if (!Number.isSafeInteger(fileId) || fileId < 1) {
+      return res.status(400).send("Invalid file ID.");
+    }
+
+    const file = await prisma.files.findFirst({
+      where: { id: fileId, userId: req.user.id },
+      include: { folder: true },
+    });
+    if (!file) {
+      return res.status(404).send("File not found.");
+    }
+
+    res.render("fileDetails", { file });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function downloadFile(req, res, next) {
+  try {
+    const fileId = Number(req.params.fileId);
+    if (!Number.isSafeInteger(fileId) || fileId < 1) {
+      return res.status(400).send("Invalid file ID.");
+    }
+
+    const file = await prisma.files.findFirst({
+      where: { id: fileId, userId: req.user.id },
+    });
+    if (!file) {
+      return res.status(404).send("File not found.");
+    }
+
+    const filePath = resolveUploadedFilePath(file.path);
+    res.download(filePath, file.filename, (error) => {
+      if (!error) return;
+      if (!res.headersSent && error.code === "ENOENT") {
+        return res.status(404).send("File not found.");
+      }
+      next(error);
+    });
+  } catch (error) {
+    next(error);
+  }
+}
 
 export async function uploadFile(req, res, next) {
   try {

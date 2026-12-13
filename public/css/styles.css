@@ -401,6 +401,61 @@ button:active {
   padding: 1.35rem;
 }
 
+.file-detail-card {
+  min-height: 0;
+}
+
+.file-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.download-button {
+  border-color: #3158c8;
+  background: #3158c8;
+  color: #fff;
+}
+
+.download-button:hover {
+  border-color: #2448ae;
+  background: #2448ae;
+  color: #fff;
+}
+
+.file-detail-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+}
+
+.file-detail-list > div {
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid #edf0f5;
+  border-radius: 0.65rem;
+  background: #f9fafc;
+}
+
+.file-detail-list dt {
+  margin-bottom: 0.35rem;
+  color: #8792a4;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.file-detail-list dd {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: #2b374d;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
 .panel-heading {
   display: flex;
   align-items: center;
@@ -673,6 +728,21 @@ button:active {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.tree-menu-popover > a {
+  display: block;
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid #edf0f5;
+  color: #3158c8;
+  font-size: 0.78rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.tree-menu-popover > a:hover {
+  color: #2448ae;
 }
 
 .tree-menu-popover form {
@@ -957,6 +1027,10 @@ button:active {
   }
 
   .file-item {
+    grid-template-columns: 1fr;
+  }
+
+  .file-detail-list {
     grid-template-columns: 1fr;
   }
 

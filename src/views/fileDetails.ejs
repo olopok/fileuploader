@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= file.filename %> - File details</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body class="dashboard">
+    <div class="dashboard-shell">
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow">My workspace</p>
+          <h1>File details</h1>
+        </div>
+        <div class="account">
+          <span class="avatar" aria-hidden="true">
+            <%= currentUser.name.charAt(0).toUpperCase() %>
+          </span>
+          <div>
+            <span class="account-label">Signed in</span>
+            <strong><%= currentUser.name %></strong>
+          </div>
+          <a class="logout-button" href="/log-out">Log out</a>
+        </div>
+      </header>
+
+      <main class="dashboard-main">
+        <section class="panel file-detail-card" aria-labelledby="file-name">
+          <div class="section-heading">
+            <div>
+              <p class="panel-kicker">File information</p>
+              <h2 id="file-name"><%= file.filename %></h2>
+            </div>
+            <div class="file-detail-actions">
+              <a class="logout-button" href="/userPage">Back to files</a>
+              <a
+                class="logout-button download-button"
+                href="/files/<%= file.id %>/download"
+                >Download file</a
+              >
+            </div>
+          </div>
+
+          <dl class="file-detail-list">
+            <div>
+              <dt>File ID</dt>
+              <dd><%= file.id %></dd>
+            </div>
+            <div>
+              <dt>Name</dt>
+              <dd><%= file.filename %></dd>
+            </div>
+            <div>
+              <dt>Size</dt>
+              <dd>
+                <%= file.size %>
+                bytes (<%= file.size < 1024 ? `${file.size} B` : file.size < 1048576 ? `${(file.size / 1024).toFixed(1)} KB` : `${(file.size / 1048576).toFixed(1)} MB` %>)
+              </dd>
+            </div>
+            <div>
+              <dt>File type</dt>
+              <dd><%= file.filetype %></dd>
+            </div>
+            <div>
+              <dt>Folder</dt>
+              <dd><%= file.folder.name %></dd>
+            </div>
+            <div>
+              <dt>Uploaded</dt>
+              <dd><%= file.createdAt.toLocaleString() %></dd>
+            </div>
+          </dl>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

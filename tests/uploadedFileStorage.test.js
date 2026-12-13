@@ -5,8 +5,22 @@ import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import {
   removeUploadedFile,
+  resolveUploadedFilePath,
   uploadsDirectory,
 } from "../src/services/uploadedFileStorage.js";
+
+test("resolves stored upload paths within the uploads directory", () => {
+  const filePath = path.join(uploadsDirectory, "stored-file.txt");
+  assert.equal(resolveUploadedFilePath(filePath), filePath);
+  assert.equal(resolveUploadedFilePath("uploads/stored-file.txt"), filePath);
+});
+
+test("rejects stored paths outside the uploads directory", () => {
+  assert.throws(
+    () => resolveUploadedFilePath("../README.md"),
+    /outside the uploads directory/,
+  );
+});
 
 test("removes an uploaded file from the uploads directory", async () => {
   await mkdir(uploadsDirectory, { recursive: true });
